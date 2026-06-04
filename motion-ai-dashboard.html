@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motion AI — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --bg2: #141720;
+    --bg3: #1a1e28;
+    --bg4: #1f2435;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.13);
+    --text: #e8eaf0;
+    --text2: #8b90a0;
+    --text3: #555a6e;
+    --green: #1fd88a;
+    --green-dim: rgba(31,216,138,0.12);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.12);
+    --red: #f05c5c;
+    --red-dim: rgba(240,92,92,0.12);
+    --blue: #4f9eff;
+    --blue-dim: rgba(79,158,255,0.12);
+    --purple: #9b7ff4;
+    --purple-dim: rgba(155,127,244,0.12);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .logo-mark {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--green);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .logo-mark svg { width: 16px; height: 16px; }
+
+  .logo-text {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-text span { color: var(--green); }
+
+  .nav-section {
+    padding: 4px 12px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin: 8px 0 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 16px;
+    margin: 1px 8px;
+    font-size: 13.5px;
+    color: var(--text2);
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: background 0.15s, color 0.15s;
+    border: none;
+    background: none;
+    width: calc(100% - 16px);
+    text-align: left;
+  }
+
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: var(--green-dim); color: var(--green); }
+  .nav-item i { font-size: 17px; width: 20px; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 12px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .patient-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg3);
+    border-radius: var(--radius);
+  }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--blue-dim);
+    border: 1px solid var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--blue);
+    flex-shrink: 0;
+  }
+
+  .avatar-name { font-size: 13px; font-weight: 500; }
+  .avatar-sub  { font-size: 11px; color: var(--text3); }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-left: auto;
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── Main ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    gap: 0;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+  }
+
+  .tab {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-family: var(--font);
+    color: var(--text2);
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: none;
+    transition: all 0.15s;
+  }
+
+  .tab:hover { color: var(--text); background: var(--bg3); }
+  .tab.active { background: var(--bg3); color: var(--text); border-color: var(--border); }
+
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--green);
+  }
+
+  .sync-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-dim);
+    border: 1px solid rgba(31,216,138,0.2);
+    border-radius: 20px;
+    padding: 5px 12px;
+  }
+
+  .content { padding: 28px; flex: 1; }
+
+  /* ── Views ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── Alert ── */
+  .alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    background: var(--red-dim);
+    border: 1px solid rgba(240,92,92,0.2);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: #f7a0a0;
+    animation: slideIn 0.3s ease;
+  }
+
+  .alert i { color: var(--red); font-size: 17px; flex-shrink: 0; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Metric grid ── */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .metric-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .metric-card:hover { border-color: var(--border-hover); }
+
+  .metric-icon { font-size: 18px; margin-bottom: 10px; }
+  .metric-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; letter-spacing: 0.03em; }
+  .metric-val   { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; color: var(--text); }
+  .metric-unit  { font-size: 13px; font-weight: 400; color: var(--text2); }
+  .metric-sub   { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* ── Goals ── */
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text2); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 14px; }
+
+  .goal-row { margin-bottom: 14px; }
+  .goal-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+  .goal-pct { font-weight: 500; }
+  .goal-bar { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+  .goal-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  /* ── Risk grid ── */
+  .risk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .risk-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 16px;
+    transition: border-color 0.2s;
+  }
+
+  .risk-card:hover { border-color: var(--border-hover); }
+
+  .risk-label { font-size: 11px; color: var(--text3); margin-bottom: 10px; letter-spacing: 0.03em; }
+  .risk-score { font-size: 32px; font-weight: 600; letter-spacing: -1px; font-family: var(--mono); }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .badge-low    { background: rgba(31,216,138,0.12); color: #1fd88a; }
+  .badge-mod    { background: rgba(245,166,35,0.12); color: #f5a623; }
+  .badge-high   { background: rgba(240,92,92,0.12); color: #f05c5c; }
+
+  /* ── Sparklines ── */
+  .charts-row { display: flex; gap: 12px; margin-bottom: 0; }
+
+  .chart-box {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+  }
+
+  .chart-box-label { font-size: 11px; color: var(--text3); margin-bottom: 10px; }
+  .chart-box canvas { display: block; width: 100%; height: 64px; }
+
+  /* ── Lifestyle ── */
+  .lifestyle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .lifestyle-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text2);
+    transition: border-color 0.2s;
+  }
+
+  .lifestyle-item:hover { border-color: var(--border-hover); }
+  .lifestyle-item i { font-size: 18px; color: var(--text3); }
+
+  .chip {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-left: auto;
+    font-weight: 500;
+  }
+
+  .chip-green  { background: var(--green-dim); color: var(--green); }
+  .chip-amber  { background: var(--amber-dim); color: var(--amber); }
+
+  /* ── AI rec box ── */
+  .ai-box {
+    background: linear-gradient(135deg, rgba(79,158,255,0.06), rgba(155,127,244,0.06));
+    border: 1px solid rgba(79,158,255,0.15);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+
+  .ai-box-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--blue);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-box p { font-size: 13.5px; color: var(--text2); line-height: 1.65; }
+
+  /* ── Goal slider panel ── */
+  .slider-panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+  }
+
+  .slider-panel-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+  .slider-label { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+
+  .slider-row { display: flex; align-items: center; gap: 14px; }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--bg4);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--green);
+    cursor: pointer;
+    border: 2px solid var(--bg2);
+  }
+
+  .slider-val { font-family: var(--mono); font-size: 14px; font-weight: 500; min-width: 54px; text-align: right; }
+
+  .btn {
+    margin-top: 14px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-family: var(--font);
+    font-weight: 500;
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid rgba(31,216,138,0.25);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn:hover { background: rgba(31,216,138,0.2); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 2C4.7 2 2 4.7 2 8s2.7 6 6 6 6-2.7 6-6-2.7-6-6-6zm0 2c.55 0 1 .45 1 1S8.55 6 8 6s-1-.45-1-1 .45-1 1-1zm-3.5 5.5l2-2.5 1.5 1.5 2-2.5 2 2.5H4.5z" fill="#0d0f12"/>
+      </svg>
+    </div>
+    <div class="logo-text">Motion <span>AI</span></div>
+  </div>
+
+  <span class="nav-section">Monitor</span>
+  <button class="nav-item active" onclick="setNav(this)"><i class="ti ti-layout-dashboard"></i> Overview</button>
+  <button class="nav-item" onclick="setNav(this)"><i class="ti ti-heart-rate-monitor"></i> Vitals</button>
+  <button class="nav-item" onclick="setNav(this)"><i class="ti ti-wave-sine"></i> Blood flow</button>
+
+  <span class="nav-section">Manage</span>
+  <button class="nav-item" onclick="setNav(this)"><i class="ti ti-file-analytics"></i> Reports</button>
+  <button class="nav-item" onclick="setNav(this)"><i class="ti ti-target"></i> Goals</button>
+  <button class="nav-item" onclick="setNav(this)"><i class="ti ti-users"></i> Patients</button>
+
+  <span class="nav-section">System</span>
+  <button class="nav-item" onclick="setNav(this)"><i class="ti ti-settings"></i> Settings</button>
+
+  <div class="sidebar-footer">
+    <div class="patient-pill">
+      <div class="avatar">JS</div>
+      <div>
+        <div class="avatar-name">John Smith</div>
+        <div class="avatar-sub">Patient #4821</div>
+      </div>
+      <div class="status-dot" title="Patch connected"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div class="tabs">
+      <button class="tab active" onclick="setTab(this,'patient')">Patient app</button>
+      <button class="tab" onclick="setTab(this,'clinical')">Clinical dashboard</button>
+      <button class="tab" onclick="setTab(this,'lifestyle')">Lifestyle management</button>
+    </div>
+    <div class="topbar-right">
+      <div class="sync-badge">
+        <i class="ti ti-bluetooth-connected" style="font-size:14px"></i>
+        Patch synced · 2 min ago
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- PATIENT VIEW -->
+    <div class="view active" id="tab-patient">
+
+      <div class="alert">
+        <i class="ti ti-bell-ringing"></i>
+        Blood pressure reading elevated at 148/92 mmHg — flagged for clinician review
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-icon" style="color:var(--red)"><i class="ti ti-heart"></i></div>
+          <div class="metric-label">Heart rate</div>
+          <div class="metric-val">74 <span class="metric-unit">bpm</span></div>
+          <div class="metric-sub">Resting</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="color:var(--blue)"><i class="ti ti-activity"></i></div>
+          <div class="metric-label">Daily CV score</div>
+          <div class="metric-val" style="color:var(--blue)">68 <span class="metric-unit">/100</span></div>
+          <div class="metric-sub">Moderate</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="color:var(--amber)"><i class="ti ti-gauge"></i></div>
+          <div class="metric-label">Blood pressure</div>
+          <div class="metric-val" style="font-size:20px;color:var(--amber)">148/92</div>
+          <div class="metric-sub">mmHg · Elevated</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="color:var(--purple)"><i class="ti ti-moon"></i></div>
+          <div class="metric-label">Sleep quality</div>
+          <div class="metric-val">6.4 <span class="metric-unit">hrs</span></div>
+          <div class="metric-sub">Light sleep dominant</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="color:var(--green)"><i class="ti ti-run"></i></div>
+          <div class="metric-label">Steps today</div>
+          <div class="metric-val">6,240</div>
+          <div class="metric-sub">Goal: 8,000</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon" style="color:#4fc3f7"><i class="ti ti-flame"></i></div>
+          <div class="metric-label">Active minutes</div>
+          <div class="metric-val">32</div>
+          <div class="metric-sub">/ 45 min target</div>
+        </div>
+      </div>
+
+      <div class="section-title">Progress towards goals</div>
+      <div class="goal-row">
+        <div class="goal-top"><span>Daily steps</span><span class="goal-pct" style="color:var(--green)">78%</span></div>
+        <div class="goal-bar"><div class="goal-fill" style="width:78%;background:var(--green)"></div></div>
+      </div>
+      <div class="goal-row">
+        <div class="goal-top"><span>Active minutes</span><span class="goal-pct" style="color:var(--green)">71%</span></div>
+        <div class="goal-bar"><div class="goal-fill" style="width:71%;background:var(--green)"></div></div>
+      </div>
+      <div class="goal-row">
+        <div class="goal-top"><span>BP control</span><span class="goal-pct" style="color:var(--amber)">Needs attention</span></div>
+        <div class="goal-bar"><div class="goal-fill" style="width:35%;background:var(--amber)"></div></div>
+      </div>
+      <div class="goal-row">
+        <div class="goal-top"><span>Medication adherence</span><span class="goal-pct" style="color:var(--green)">90%</span></div>
+        <div class="goal-bar"><div class="goal-fill" style="width:90%;background:var(--green)"></div></div>
+      </div>
+    </div>
+
+    <!-- CLINICAL VIEW -->
+    <div class="view" id="tab-clinical">
+      <div style="margin-bottom:20px">
+        <div style="font-size:17px;font-weight:600;letter-spacing:-0.3px">CVD Risk Profile</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:3px">John Smith, 54 · Continuous physiological data · Updated in real time</div>
+      </div>
+
+      <div class="risk-grid">
+        <div class="risk-card">
+          <div class="risk-label">Personalised CVD risk</div>
+          <div class="risk-score" style="color:var(--amber)">24<span style="font-size:16px;font-weight:400">%</span></div>
+          <span class="badge badge-mod">Moderate</span>
+        </div>
+        <div class="risk-card">
+          <div class="risk-label">Heart attack risk</div>
+          <div class="risk-score" style="color:var(--green)">11<span style="font-size:16px;font-weight:400">%</span></div>
+          <span class="badge badge-low">Low</span>
+        </div>
+        <div class="risk-card">
+          <div class="risk-label">Stroke risk</div>
+          <div class="risk-score" style="color:var(--amber)">18<span style="font-size:16px;font-weight:400">%</span></div>
+          <span class="badge badge-mod">Moderate</span>
+        </div>
+        <div class="risk-card">
+          <div class="risk-label">Heart failure risk</div>
+          <div class="risk-score" style="color:var(--green)">8<span style="font-size:16px;font-weight:400">%</span></div>
+          <span class="badge badge-low">Low</span>
+        </div>
+        <div class="risk-card">
+          <div class="risk-label">Blood flow efficiency</div>
+          <div class="risk-score" style="color:var(--amber)">61<span style="font-size:16px;font-weight:400">/100</span></div>
+          <span class="badge badge-mod">Suboptimal</span>
+        </div>
+        <div class="risk-card">
+          <div class="risk-label">Arterial stiffness index</div>
+          <div class="risk-score" style="color:var(--red)">7.2</div>
+          <span class="badge badge-high">Elevated</span>
+        </div>
+      </div>
+
+      <div class="section-title">12-week cardiovascular trends</div>
+      <div class="charts-row">
+        <div class="chart-box">
+          <div class="chart-box-label">Systolic BP (mmHg)</div>
+          <canvas id="bp-canvas"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="chart-box-label">CVD risk score (%)</div>
+          <canvas id="cvd-canvas"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="chart-box-label">Arterial stiffness index</div>
+          <canvas id="as-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIFESTYLE VIEW -->
+    <div class="view" id="tab-lifestyle">
+      <div style="margin-bottom:20px">
+        <div style="font-size:17px;font-weight:600;letter-spacing:-0.3px">Personalised lifestyle plan</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:3px">Clinician-set goals · Continuously tracked · Updated remotely</div>
+      </div>
+
+      <div class="lifestyle-grid">
+        <div class="lifestyle-item"><i class="ti ti-run"></i> Daily activity <span class="chip chip-amber">In progress</span></div>
+        <div class="lifestyle-item"><i class="ti ti-scale"></i> Weight management <span class="chip chip-amber">In progress</span></div>
+        <div class="lifestyle-item"><i class="ti ti-gauge"></i> BP control <span class="chip chip-amber">Needs focus</span></div>
+        <div class="lifestyle-item"><i class="ti ti-moon"></i> Sleep improvement <span class="chip chip-amber">In progress</span></div>
+        <div class="lifestyle-item"><i class="ti ti-brain"></i> Stress reduction <span class="chip chip-green">On track</span></div>
+        <div class="lifestyle-item"><i class="ti ti-salad"></i> Healthy eating <span class="chip chip-green">On track</span></div>
+        <div class="lifestyle-item"><i class="ti ti-smoking-no"></i> Smoking cessation <span class="chip chip-green">Complete</span></div>
+        <div class="lifestyle-item"><i class="ti ti-pill"></i> Medication adherence <span class="chip chip-green">90%</span></div>
+      </div>
+
+      <div class="ai-box">
+        <div class="ai-box-title"><i class="ti ti-sparkles"></i> AI recommendation</div>
+        <p>John's BP has remained elevated for 3 weeks. Consider reviewing antihypertensive dosage and reducing sodium intake target from 2.5g to 2.0g/day. Current activity levels are positive — reinforce this progress to maintain engagement and prevent regression.</p>
+      </div>
+
+      <div class="slider-panel">
+        <div class="slider-panel-title">Remote goal adjustment</div>
+        <div class="slider-label">Daily step target</div>
+        <div class="slider-row">
+          <input type="range" min="4000" max="12000" step="500" value="8000"
+                 oninput="document.getElementById('step-val').textContent=parseInt(this.value).toLocaleString()">
+          <span class="slider-val" id="step-val">8,000</span>
+        </div>
+        <button class="btn" onclick="this.textContent='✓  Goal updated'; this.style.opacity='0.7'">Update goal</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+  function setTab(el, id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-' + id).classList.add('active');
+    if (id === 'clinical') setTimeout(drawCharts, 50);
+  }
+
+  function setNav(el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function drawSparkline(id, data, color) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.parentElement.clientWidth - 32;
+    const h = 64;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    const mn = Math.min(...data) - 2;
+    const mx = Math.max(...data) + 2;
+    const pts = data.map((v, i) => ({
+      x: (i / (data.length - 1)) * (w - 8) + 4,
+      y: h - 8 - ((v - mn) / (mx - mn)) * (h - 16)
+    }));
+    // Fill
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, h - 4);
+    pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length - 1].x, h - 4);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, color + '33');
+    grad.addColorStop(1, color + '04');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    // Line
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    pts.forEach((p, i) => {
+      if (!i) return;
+      const cx = (pts[i - 1].x + p.x) / 2;
+      ctx.bezierCurveTo(cx, pts[i - 1].y, cx, p.y, p.x, p.y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // Last dot
+    const last = pts[pts.length - 1];
+    ctx.beginPath();
+    ctx.arc(last.x, last.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function drawCharts() {
+    drawSparkline('bp-canvas',  [138,141,144,140,143,147,145,148,150,148,149,148], '#f05c5c');
+    drawSparkline('cvd-canvas', [28,27,26,25,25,24,24,25,24,23,24,24],             '#f5a623');
+    drawSparkline('as-canvas',  [6.8,6.9,7.0,6.9,7.0,7.1,7.0,7.2,7.1,7.2,7.2,7.2], '#4f9eff');
+  }
+</script>
+</body>
+</html>
